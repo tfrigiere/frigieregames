@@ -6,7 +6,7 @@ import { useAdmin } from "@/components/AdminAccess";
 import { ProjectEditor } from "@/components/ProjectEditor";
 import { ProjectGallery,ProjectStatus,type ResolvedProject } from "@/components/ProjectPresentation";
 import { builtinDefaults } from "@/lib/projects/defaults";
-import { projectState } from "@/lib/blog/schema";
+import { projectState,contentSchema } from "@/lib/blog/schema";
 import { TextContent } from "@/components/blog/ArticleView";
 import frigiereLogo from "@/assets/frigiere.png.asset.json";
 import mondeLogo from "@/assets/monde.png.asset.json";
@@ -21,7 +21,7 @@ import { AirportsGallery } from "@/components/AirportsGallery";
 import { PlayButton } from "@/components/PlayButton";
 import { ProjectConditions } from "@/components/ProjectConditions";
 import { CommentsSection } from "@/components/CommentsSection";
-import { CustomProjects,useProjects,projectPreviews } from "@/components/CustomProjects";
+import { CustomProjects,useProjects,projectPreviews,projectsOptions } from "@/components/CustomProjects";
 import { PromptShowcase } from "@/components/PromptShowcase";
 import { LangSwitch } from "@/components/LangSwitch";
 import { LangProvider, useLang, type fr as FrDict } from "@/lib/i18n";
@@ -45,6 +45,7 @@ export const Route = createFileRoute("/")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  loader:({context})=>context.queryClient.ensureQueryData(projectsOptions),
   component: IndexPage,
 });
 
@@ -73,7 +74,6 @@ const projects: Project[] = [
     langs: ["fr", "en"],
     description: (t) => (
       <>
-        <MondeGallery />
         <p>{t("mondeD1")}</p>
         <p>
           {t("mondeD2a")} <strong>{t("mondeD2b")}</strong>
@@ -91,7 +91,6 @@ const projects: Project[] = [
     langs: ["fr"],
     description: (t) => (
       <>
-        <VacancesGallery />
         <p>{t("vacancesD1")}</p>
         <p>{t("vacancesD2")}</p>
       </>
@@ -108,7 +107,6 @@ const projects: Project[] = [
     players: 2,
     description: (t) => (
       <>
-        <SourichatGallery />
         <p>
           {t("souriD1a")}{" "}
           <a
@@ -146,7 +144,6 @@ const projects: Project[] = [
     langs: ["fr"],
     description: (t) => (
       <>
-        <AirportsGallery />
         <p>{t("airD1")}</p>
       </>
     ),
@@ -171,7 +168,7 @@ function Index() {
         </h1>
         <div className="space-y-5">
           {projects.map((p) => {
-            const isOpen = open === p.id;const override=q.rows.find(r=>r.builtin_id===p.id);const effective=override||builtinDefaults[p.id];if(!effective)return null;const state=projectState(effective,q.now);const title=override?.title||p.name;
+            const isOpen = open === p.id;const override=q.rows.find(r=>r.builtin_id===p.id);const effective=override||builtinDefaults[p.id];if(!effective)return null;const state=projectState(effective,q.now);const title=override?.title||p.name;const defaults=builtinDefaults[p.id];const originalSlides=!override||!!defaults&&override.slides.length===defaults.slides.length&&override.slides.every((s,i)=>{const d=defaults.slides[i];return d&&s.src===d.src&&s.text===d.text&&s.text_en===d.text_en&&s.color===d.color&&s.font===d.font;});const originalDescription=!override||!!defaults&&JSON.stringify(contentSchema.parse(override.description))===JSON.stringify(contentSchema.parse(defaults.description));
             return (
               <article
                 key={p.id}
@@ -213,7 +210,8 @@ function Index() {
                   <div className="overflow-hidden">
                     <div className="space-y-4 border-t border-border px-5 py-5 text-sm leading-relaxed text-muted-foreground sm:text-base">
                       {state!=='live'&&<ProjectStatus project={effective} now={q.now}/>}
-                      {override?<>{state==='live'&&<ProjectGallery slides={override.slides} urls={override.slide_urls}/>}<div className="article-text"><TextContent node={override.description}/></div></>:p.description(t)}
+                      {state==='live'&&(originalSlides?(p.id==='monde'?<MondeGallery/>:p.id==='vacances'?<VacancesGallery/>:p.id==='sourichat'?<SourichatGallery/>:<AirportsGallery/>):<ProjectGallery slides={effective.slides} urls={override?.slide_urls}/>)}
+                      {originalDescription?p.description(t):<div className="article-text"><TextContent node={effective.description}/></div>}
                       <ProjectConditions
                         platforms={override?override.platforms.map(v=>v==='pc'?'PC':lang==='fr'?'Téléphone':'Phone').join(' / '):p.platforms(t)}
                         langs={override?.langs||p.langs}

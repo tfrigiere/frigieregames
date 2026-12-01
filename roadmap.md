@@ -7,11 +7,11 @@
 - [x] Bouton admin vert « + Ajouter un projet » avec fenêtre en 4 catégories.
 
 # Ajouts de novembre
-- [ ] Texte : tirets sans puces automatiques et Tab = 4 espaces.
-- [ ] Blog : bannière photo/vidéo, agrandissement des images, catégories et double filtre.
-- [ ] Projets : logo séparé, publication programmée avec affiche, projets disponibles dans le blog.
-- [ ] Édition de tous les projets : fondamentaux, galeries/banderoles, compléments, maintenance.
-- [ ] Tests des règles et vérification du parcours administrateur et visiteur.
+- [x] Texte : tirets sans puces automatiques et Tab = 4 espaces.
+- [x] Blog : bannière photo/vidéo, agrandissement des images, catégories et double filtre.
+- [x] Projets : logo séparé, publication programmée avec affiche, projets disponibles dans le blog.
+- [x] Édition de tous les projets : fondamentaux, galeries/banderoles, compléments, maintenance.
+- [x] Tests des règles et vérification du parcours administrateur et visiteur ; dossiers temporaires de test supprimés.
 
 # Launcher
 - [x] Icônes officielles des projets et cinématique au lancement Bureau : tests automatisés et affichage vérifiés ; installation Windows à tester avec le prochain .exe GitHub.
