@@ -20,6 +20,7 @@ export type Database = {
           key: string
           reset_at: string
         }
+        ComputedFields: never
         Insert: {
           attempts?: number
           key: string
@@ -37,24 +38,25 @@ export type Database = {
           banner: string
           banner_type: string
           categories: string[]
-          collaborators: Json
-          content: Json
+          collaborators: NonNullable<Json>
+          content: NonNullable<Json>
           created_at: string
           id: string
-          images: Json
+          images: NonNullable<Json>
           projects: string[]
           publish_at: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           banner?: string
           banner_type?: string
           categories?: string[]
-          collaborators?: Json
-          content?: Json
+          collaborators?: NonNullable<Json>
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
-          images?: Json
+          images?: NonNullable<Json>
           projects?: string[]
           publish_at?: string
           title: string
@@ -63,11 +65,11 @@ export type Database = {
           banner?: string
           banner_type?: string
           categories?: string[]
-          collaborators?: Json
-          content?: Json
+          collaborators?: NonNullable<Json>
+          content?: NonNullable<Json>
           created_at?: string
           id?: string
-          images?: Json
+          images?: NonNullable<Json>
           projects?: string[]
           publish_at?: string
           title?: string
@@ -81,6 +83,7 @@ export type Database = {
           label: string
           name: string
         }
+        ComputedFields: never
         Insert: {
           avatar?: string
           id?: string
@@ -102,6 +105,7 @@ export type Database = {
           gradient: boolean
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           color_end: string
           color_start: string
@@ -121,10 +125,10 @@ export type Database = {
           builtin_id: string | null
           button: string
           created_at: string
-          description: Json
+          description: NonNullable<Json>
           exe: boolean
           id: string
-          images: Json
+          images: NonNullable<Json>
           langs: string[]
           link: string
           logo: string
@@ -135,17 +139,18 @@ export type Database = {
           players_required: number | null
           poster: string
           publish_at: string | null
-          slides: Json
+          slides: NonNullable<Json>
           title: string
         }
+        ComputedFields: never
         Insert: {
           builtin_id?: string | null
           button?: string
           created_at?: string
-          description?: Json
+          description?: NonNullable<Json>
           exe?: boolean
           id?: string
-          images?: Json
+          images?: NonNullable<Json>
           langs?: string[]
           link?: string
           logo?: string
@@ -156,17 +161,17 @@ export type Database = {
           players_required?: number | null
           poster?: string
           publish_at?: string | null
-          slides?: Json
+          slides?: NonNullable<Json>
           title: string
         }
         Update: {
           builtin_id?: string | null
           button?: string
           created_at?: string
-          description?: Json
+          description?: NonNullable<Json>
           exe?: boolean
           id?: string
-          images?: Json
+          images?: NonNullable<Json>
           langs?: string[]
           link?: string
           logo?: string
@@ -177,7 +182,7 @@ export type Database = {
           players_required?: number | null
           poster?: string
           publish_at?: string | null
-          slides?: Json
+          slides?: NonNullable<Json>
           title?: string
         }
         Relationships: []
@@ -190,6 +195,7 @@ export type Database = {
           message: string
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           author_name?: string
           created_at?: string
@@ -212,6 +218,7 @@ export type Database = {
           device_id: string
           project_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id: string
@@ -231,6 +238,7 @@ export type Database = {
           project_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           clicks?: number
           players?: number
@@ -251,6 +259,7 @@ export type Database = {
           updated_at: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -268,9 +277,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      blog_publication_time: { Args: never; Returns: string }
+      blog_publication_time: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       consume_admin_attempt: { Args: { _key: string }; Returns: boolean }
-      project_publication_time: { Args: never; Returns: string }
+      project_publication_time: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       record_play: {
         Args: { _device_id: string; _project_id: string }
         Returns: {
