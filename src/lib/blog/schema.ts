@@ -12,6 +12,9 @@ export const categoryNames = {changelog:'Changelog par mois','sneak-peek':'Sneak
 export const categoryId = z.enum(['changelog','sneak-peek','other']);
 export const articleSchema = z.object({id:z.string().uuid().optional(),title:z.string().trim().min(1).max(200),banner:media,banner_type:z.enum(['photo','video']).default('photo'),categories:z.array(categoryId).max(3).default([]),content:contentSchema,images:z.array(media).max(10),collaborators:z.array(collaboratorSchema).max(30),projects:z.array(projectId).max(100),publish_at:z.string().datetime(),publish_now:z.boolean().optional()});
 export function publicationTime(immediate:boolean|undefined,requested:string,databaseNow:string):string {return immediate?databaseNow:requested;}
+export function articlePublicationFields(input:{id?:string|undefined;publish_now?:boolean|undefined;publish_at:string},databaseNow:string):{publish_at?:string} {
+ return input.id ? {} : {publish_at:publicationTime(input.publish_now,input.publish_at,databaseNow)};
+}
 export type Article = z.infer<typeof articleSchema> & {id:string;created_at?:string};
 export type Collaborator = z.infer<typeof collaboratorSchema> & {id:string};
 export type Tag = {project_id:string;color_start:string;color_end:string;gradient:boolean};

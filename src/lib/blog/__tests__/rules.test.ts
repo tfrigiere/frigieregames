@@ -1,7 +1,12 @@
 import { describe,it,expect } from 'vitest';
-import { contentSchema,articleSchema,publicationTime,indentText,matchesArticle,projectState,projectSchema } from '../schema';
+import { contentSchema,articleSchema,publicationTime,articlePublicationFields,indentText,matchesArticle,projectState,projectSchema } from '../schema';
 const doc=(text:string)=>({type:'doc',content:[{type:'paragraph',content:[{type:'text',text}]}]});
 const article={title:'Article de test',banner:'',content:doc('Texte'),images:[],collaborators:[],projects:[],publish_at:'2027-02-12T12:00:00.000Z'};
+describe('Dates conservées lors des modifications',()=>{
+ it('ne réécrit pas la date initiale d’un article publié',()=>{const existing={publish_at:'2026-11-03T12:04:31.123Z'};const fields=articlePublicationFields({id:'6d8b8478-fef1-4bdf-97f0-a64c734227c4',publish_now:true,publish_at:'2026-12-01T12:04:00.000Z'},'2026-12-01T12:05:00.000Z');expect(fields).not.toHaveProperty('publish_at');expect({...existing,...fields}.publish_at).toBe('2026-11-03T12:04:31.123Z');});
+ it('ne réécrit pas la date et les secondes d’un article programmé',()=>{const existing={publish_at:'2026-12-15T18:30:45.678Z'};const fields=articlePublicationFields({id:'6d8b8478-fef1-4bdf-97f0-a64c734227c4',publish_now:false,publish_at:'2026-12-15T18:30:00.000Z'},'2026-12-01T12:05:00.000Z');expect(fields).not.toHaveProperty('publish_at');expect({...existing,...fields}.publish_at).toBe('2026-12-15T18:30:45.678Z');});
+ it('utilise toujours l’heure serveur pour un nouvel article immédiat',()=>{expect(articlePublicationFields({publish_now:true,publish_at:'2026-12-02T00:00:00.000Z'},'2026-12-01T12:04:00.000Z')).toEqual({publish_at:'2026-12-01T12:04:00.000Z'});});
+});
 describe('Limites demandées',()=>{
  it('limite le texte à 10 000 caractères',()=>{expect(contentSchema.safeParse(doc('x'.repeat(10000))).success).toBe(true);expect(contentSchema.safeParse(doc('x'.repeat(10001))).success).toBe(false);});
  it('limite les images annexes à 10',()=>{expect(articleSchema.safeParse({...article,images:Array(10).fill('https://example.org/photo.png')}).success).toBe(true);expect(articleSchema.safeParse({...article,images:Array(11).fill('https://example.org/photo.png')}).success).toBe(false);});

@@ -1,7 +1,7 @@
 import { createServerFn } from '@tanstack/react-start';
 import { z } from 'zod';
 import type { Json } from '@/integrations/supabase/types';
-import { articleSchema, collaboratorSchema, tagSchema, publicationTime, contentSchema, projectSchema, projectState } from './schema';
+import { articleSchema, collaboratorSchema, tagSchema, articlePublicationFields, contentSchema, projectSchema, projectState } from './schema';
 export const adminStatus=createServerFn({method:'GET'}).handler(async()=>{const {gateSession}=await import('./gate.server');return {admin:!!(await gateSession()).data.admin};});
 export const unlockAdmin=createServerFn({method:'POST'}).inputValidator(z.object({password:z.string().min(1).max(256)})).handler(async({data})=>{
  const {gateSession}=await import('./gate.server'); const {createHash,timingSafeEqual}=await import('node:crypto'); const {getRequestIP}=await import('@tanstack/react-start/server');
@@ -28,7 +28,17 @@ export const listBlog=createServerFn({method:'GET'}).handler(async()=>{
  const people=await Promise.all((collaborators.data||[]).map(async c=>({...c,avatar_url:publicUrl(await resolve(c.avatar))})));
  return {articles:resolved,collaborators:people,tags:tags.data||[],projects:projects.data||[],admin};
 });
-export const saveArticle=createServerFn({method:'POST'}).inputValidator(articleSchema).handler(async({data})=>{const {requireAdmin}=await import('./gate.server');await requireAdmin();const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {publish_now,...article}=data;let databaseNow=data.publish_at;if(publish_now){const {data:now,error:clockError}=await supabaseAdmin.rpc('blog_publication_time');if(clockError||!now)throw new Error('Publication impossible');databaseNow=now;}const {data:row,error}=await supabaseAdmin.from('blog_articles').upsert({...article,publish_at:publicationTime(publish_now,data.publish_at,databaseNow),id:data.id||crypto.randomUUID(),content:JSON.parse(JSON.stringify(data.content)) as NonNullable<Json>,collaborators:JSON.parse(JSON.stringify(data.collaborators)) as NonNullable<Json>}).select('id').single();if(error)throw new Error('Enregistrement impossible');return row;});
+export const saveArticle=createServerFn({method:'POST'}).inputValidator(articleSchema).handler(async({data})=>{
+ const {requireAdmin}=await import('./gate.server');await requireAdmin();
+ const {supabaseAdmin}=await import('@/integrations/supabase/client.server');
+ const {id,publish_now,publish_at,...article}=data;
+ let databaseNow=publish_at;
+ if(!id&&publish_now){const {data:now,error:clockError}=await supabaseAdmin.rpc('blog_publication_time');if(clockError||!now)throw new Error('Publication impossible');databaseNow=now;}
+ const values={...article,...articlePublicationFields(data,databaseNow),content:JSON.parse(JSON.stringify(data.content)) as NonNullable<Json>,collaborators:JSON.parse(JSON.stringify(data.collaborators)) as NonNullable<Json>};
+ // Existing rows never write publish_at, preserving the exact stored timestamp even during concurrent edits.
+ const mutation=id?supabaseAdmin.from('blog_articles').update(values).eq('id',id):supabaseAdmin.from('blog_articles').insert({...values,id:crypto.randomUUID(),publish_at:values.publish_at||publish_at});
+ const {data:row,error}=await mutation.select('id').single();if(error)throw new Error('Enregistrement impossible');return row;
+});
 export const deleteArticle=createServerFn({method:'POST'}).inputValidator(z.object({id:z.string().uuid()})).handler(async({data})=>{const {requireAdmin}=await import('./gate.server');await requireAdmin();const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('blog_articles').delete().eq('id',data.id);if(error)throw new Error('Suppression impossible');return {ok:true};});
 export const deleteComment=createServerFn({method:'POST'}).inputValidator(z.object({id:z.string().uuid()})).handler(async({data})=>{const {requireAdmin}=await import('./gate.server');await requireAdmin();const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('project_comments').delete().eq('id',data.id);if(error)throw new Error('Suppression impossible');return {ok:true};});
 export const saveCollaborator=createServerFn({method:'POST'}).inputValidator(collaboratorSchema).handler(async({data})=>{const {requireAdmin}=await import('./gate.server');await requireAdmin();const {supabaseAdmin}=await import('@/integrations/supabase/client.server');const {error}=await supabaseAdmin.from('blog_collaborators').upsert({...data,id:data.id||crypto.randomUUID()});if(error)throw new Error('Enregistrement impossible');return {ok:true};});

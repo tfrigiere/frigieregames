@@ -18,6 +18,8 @@ import { ProjectTabs } from '@/components/ProjectTabs';
 import { LauncherSetup } from '@/components/LauncherSetup';
 import { LangSwitch } from '@/components/LangSwitch';
 import frigiereLogo from '@/assets/frigiere.png.asset.json';
+import airportsTrailer from '@/assets/company-airports-trailer.mp4.asset.json';
+import airportsPreview from '@/assets/company-airports-preview.jpg.asset.json';
 import { TextIndentation } from '@/components/TextIndentation';
 
 function NotFoundComponent() {
@@ -139,6 +141,10 @@ function RootComponent() {
           <Link to="/" aria-label="Frigiere.games"><img src={frigiereLogo.url} alt="Logo Frigiere.games" className="w-52 md:w-72" /></Link>
           <div className="text-title-3d text-center text-5xl font-black uppercase sm:text-6xl md:text-left md:text-7xl">Frigiere<span className="text-accent">.games</span></div>
         </header>
+        <section aria-labelledby="airports-trailer-title" className="mx-auto max-w-3xl px-6 pb-12">
+          <h2 id="airports-trailer-title" className="mb-5 text-center font-display text-xl font-bold text-foreground sm:text-2xl">Company Airports — Trailer officiel</h2>
+          <video aria-label="Trailer officiel de Company Airports" src={airportsTrailer.url} poster={airportsPreview.url} controls playsInline preload="none" className="aspect-video w-full rounded-lg bg-secondary object-contain shadow-elevated" />
+        </section>
         <TextIndentation /><ProjectTabs /><Outlet /><LauncherSetup />
       </main></AdminAccess></LangProvider>
     </QueryClientProvider>

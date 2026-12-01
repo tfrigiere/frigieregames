@@ -1,4 +1,6 @@
 # Blog et administration
+- [ ] Trailer Company Airports sous le logo, titre au-dessus ; vérifier la lecture sur ordinateur et téléphone.
+- [ ] Conserver la date initiale des articles modifiés, publiés ou programmés ; tester la sauvegarde.
 - [x] Publication immédiate fiable, texte avant images, accès admin, blog, éditeur, collaborateurs, onglets.
 - [x] Barre « Publication en cours » 0 → 100 %.
 - [x] Article : Titre → Image → Date → Collabs/Projets → séparateur → texte → images.
